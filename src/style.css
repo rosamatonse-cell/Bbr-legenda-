@@ -3,11 +3,3 @@
 @media(max-width:700px){.topbar{height:62px;padding:0 18px}.top-status{font-size:7px;letter-spacing:1px}.left-panel{left:22px;top:19%;width:min(330px,calc(100vw - 44px))}.vignette{background:linear-gradient(90deg,rgba(4,9,14,.88),rgba(4,9,14,.38) 80%),linear-gradient(0deg,rgba(4,8,12,.82),transparent 45%)}h1{font-size:62px;margin:17px 0 12px}.intro{margin-bottom:20px}.season-note{margin-top:26px}.character-info{right:18px;bottom:13%;}.character-info h2{font-size:30px}.character-tag{font-size:7px}.character-info p{font-size:7px}.bottom-left{left:18px;bottom:16px;font-size:7px}.build-label{right:18px;bottom:16px;font-size:7px}.sub-actions{margin-top:12px}.season-note{display:none}}
 @media(max-height:600px){.left-panel{top:17%}h1{font-size:54px;margin:12px 0}.intro{margin-bottom:12px}.season-note{display:none}.character-info{bottom:10%}}
 
-/* Phone orientation and motion controls */
-#rotate-notice{display:none;position:fixed;z-index:20;inset:0;background:#080d13;color:#f4f6f8;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;padding:28px}
-#rotate-notice.visible{display:flex}
-#rotate-notice strong{font:900 28px 'Barlow Condensed';letter-spacing:2px;color:#e4bd7b}
-#rotate-notice span{max-width:260px;font-size:12px;line-height:1.6;color:#bdc7ce}
-.rotate-symbol{font-size:54px;color:#e4bd7b;animation:rotate-phone 1.8s ease-in-out infinite}
-@keyframes rotate-phone{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}
-@media (orientation:landscape){#rotate-notice.visible{display:none}}
