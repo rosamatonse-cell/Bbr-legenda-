@@ -68,7 +68,7 @@ function makeCharacter(variant){
  // Sleeves, articulated forearms and gloves.
  const arms=[];
  for(const side of [-1,1]){
-  const shoulder=new THREE.Group();shoulder.position.set(side*.39,1.91,0);torso.add(shoulder);
+  const shoulder=new THREE.Group();shoulder.position.set(side*.39,.43,0);torso.add(shoulder);
   segment(.125,.15,.49,cloth,shoulder,-.245);
   sphere(.13,cloth,shoulder,[0,-.48,0]);
   const elbow=new THREE.Group();elbow.position.set(0,-.48,0);shoulder.add(elbow);
@@ -113,11 +113,11 @@ function choose(name){current=name;scene.remove(hero);hero=makeCharacter(name);h
 document.querySelectorAll('[data-character]').forEach(b=>b.addEventListener('click',()=>{choose(b.dataset.character);document.querySelector('#modal').classList.add('hidden')}));
 const toast=document.querySelector('#toast');let toastTimer;function notify(t){toast.textContent=t;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2600)}
 function startGame(){started=true;active=true;document.querySelector('#game-hud').classList.remove('hidden');document.querySelector('#mobile-controls').classList.remove('hidden');document.querySelector('#play').textContent='CONTINUAR EXPLORAÇÃO';notify('Exploração iniciada! Recolhe os cristais dourados.')}
-document.querySelector('#play').addEventListener('click',()=>{if(!started)startGame();else{active=!active;notify(active?'Exploração retomada.':'Pausa. Toca novamente para continuar.')}});
+document.querySelector('#play').addEventListener('click',()=>{if(!started){startGame();return}if(health<=0||elapsed>=420){elapsed=0;health=100;shards=0;player.set(0,0,3);hero.position.copy(player);for(const p of pickups)p.visible=true;updateHUD();active=true;notify('Novo desafio iniciado!')}else{active=!active;notify(active?'Exploração retomada.':'Pausa. Toca novamente para continuar.')}});
 document.querySelector('#characters').addEventListener('click',()=>{document.querySelector('#modal-title').textContent='PERSONAGENS';document.querySelector('#modal-text').textContent='Escolhe o personagem para a tua exploração.';document.querySelector('#modal').classList.remove('hidden')});
 document.querySelector('#settings').addEventListener('click',()=>notify('Ativa a Rotação automática nas definições rápidas do Android.'));
 document.querySelector('#close').addEventListener('click',()=>document.querySelector('#modal').classList.add('hidden'));
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault()});
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '&&started)velocity.y=7;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 const stick=document.querySelector('#stick'),base=document.querySelector('#joystick');
 base.addEventListener('pointerdown',e=>{base.setPointerCapture(e.pointerId);moveStick(e)});
