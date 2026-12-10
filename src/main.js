@@ -29,13 +29,76 @@ function building(x,z,w,h,d){const g=new THREE.Group();const b=new THREE.Mesh(ne
 [[-23,-17,12,12,10],[-38,-28,10,8,9],[25,-28,14,17,12],[43,-16,10,10,9],[17,32,13,9,11],[-33,32,11,14,10]].forEach(a=>building(...a));
 function tree(x,z,s=1){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18*s,.28*s,2.3*s,7),mat(0x554638));trunk.position.set(x,1.15*s,z);scene.add(trunk);for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry((1.15-i*.13)*s,1),mat(i===0?0x365947:0x486d50));crown.position.set(x,(2.5+i*.65)*s,z);crown.scale.set(1,.9,1);scene.add(crown)}}
 for(let i=0;i<75;i++){const x=(Math.sin(i*91.7)*.5+.5)*260-130,z=(Math.cos(i*47.3)*.5+.5)*260-130;if(Math.abs(x)<52&&Math.abs(z)<48)continue;tree(x,z,.65+((i*17)%60)/100)}
-function makeCharacter(variant){const root=new THREE.Group(),is999=variant==='juice';const skin=mat(is999?0x80583f:0x9a684d),cloth=mat(is999?0x282a39:0x141b21),pants=mat(is999?0x171b27:0x20262a),accent=mat(is999?0x9d65bf:0xc59b5d,.45,.35),shoe=mat(0x111416);
-const sphere=(r,m,x,y,z,sx=1,sy=1,sz=1)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,14,12),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);root.add(o);return o};
-const limb=(a,b,r1,r2,m)=>{const d=new THREE.Vector3().subVectors(b,a),o=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,d.length(),10),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());root.add(o)};
-sphere(.25,skin,0,2.43,0,.83,1.05,.83);sphere(.42,cloth,0,1.55,0,1.12,1.18,.65);sphere(.29,cloth,0,1.56,0,1.08,1.18,.72);
-for(const side of [-1,1]){limb(new THREE.Vector3(side*.42,1.83,0),new THREE.Vector3(side*.58,1.18,.02),.14,.105,cloth);sphere(.105,skin,side*.58,1.12,.02);limb(new THREE.Vector3(side*.19,1.2,0),new THREE.Vector3(side*.22,.55,0),.17,.13,pants);limb(new THREE.Vector3(side*.22,.55,0),new THREE.Vector3(side*.23,.17,.02),.13,.1,pants);sphere(.14,shoe,side*.23,.13,.12,1.35,.55,1.8);if(!is999)sphere(.11,mat(0x090c0e),side*.59,1.09,.02,1.05,.75,.85)}
-sphere(.31,skin,0,2.18,0,.84,1.12,.8);if(!is999)sphere(.34,accent,0,1.58,.01,.07,.72,.74);else for(let i=0;i<5;i++)sphere(.045,dark,-.18+i*.09,2.46,.15,.8,2.5,.8);
-root.position.set(0,0,3);scene.add(root);return root}
+function makeCharacter(variant){
+ const root=new THREE.Group(),is999=variant==='juice';
+ const skin=mat(is999?0x815b47:0x93664f),cloth=mat(is999?0x17151f:0x111820),pants=mat(is999?0x22202d:0x1b2228),accent=mat(is999?0x9d65bf:0xc49a5e,.42,.35),sole=mat(0x080b0e),glove=mat(0x101316),trim=mat(is999?0x6d4389:0x39434b);
+ const add=(geo,material,parent=root,pos=[0,0,0],scale=null)=>{const o=new THREE.Mesh(geo,material);o.position.set(...pos);if(scale)o.scale.set(...scale);parent.add(o);return o};
+ const sphere=(r,material,parent,pos,scale=[1,1,1])=>add(new THREE.SphereGeometry(r,14,12),material,parent,pos,scale);
+ const box=(w,h,d,material,parent,pos)=>add(new THREE.BoxGeometry(w,h,d),material,parent,pos);
+ const segment=(radiusTop,radiusBottom,length,material,parent,y=-length/2)=>add(new THREE.CylinderGeometry(radiusTop,radiusBottom,length,10),material,parent,[0,y,0]);
+ // Torso and layered street-tech jacket.
+ const torso=new THREE.Group();torso.position.set(0,1.48,0);root.add(torso);
+ add(new THREE.CapsuleGeometry(.34,.48,4,10),cloth,torso,[0,.18,0],[1.08,1,.78]);
+ box(.045,.66,.025,accent,torso,[0,.18,.277]);
+ box(.23,.055,.035,trim,torso,[0,.45,.285]);
+ box(.18,.055,.035,trim,torso,[0,-.08,.285]);
+ for(const side of [-1,1]){
+  box(.055,.42,.035,trim,torso,[side*.255,.18,.22]);
+  sphere(.045,accent,torso,[side*.27,-.05,.235],[1,.7,.7]);
+ }
+ // Hood resting behind the head; layered collar.
+ sphere(.31,cloth,torso,[0,.67,-.13],[1.08,.88,.72]);
+ add(new THREE.TorusGeometry(.22,.045,7,18),trim,torso,[0,.62,.02],[1,1,.75]).rotation.x=Math.PI/2;
+ // Neck, face and hair.
+ const neck=sphere(.13,skin,root,[0,2.12,0],[.9,1.1,.9]);
+ sphere(.265,skin,root,[0,2.34,.015],[.88,1.08,.86]);
+ if(is999){
+  sphere(.285,cloth,root,[0,2.52,-.015],[1.03,.45,.92]);
+  for(let i=0;i<5;i++)sphere(.065,cloth,root,[-.22+i*.11,2.48,.13],[.9,1.5,.8]);
+ }else{
+  sphere(.28,glove,root,[0,2.52,-.005],[1.04,.43,.92]);
+  box(.42,.06,.12,trim,root,[0,2.48,.18]);
+ }
+ for(const side of [-1,1]){
+  sphere(.034,sole,root,[side*.085,2.35,.237],[1,.8,.55]);
+  box(.09,.025,.025,glove,root,[side*.085,2.405,.235]);
+ }
+ sphere(.035,skin,root,[0,2.28,.245],[.75,1.4,.7]);
+ box(.13,.018,.018,glove,root,[0,2.19,.235]);
+ // Sleeves, articulated forearms and gloves.
+ const arms=[];
+ for(const side of [-1,1]){
+  const shoulder=new THREE.Group();shoulder.position.set(side*.39,1.91,0);torso.add(shoulder);
+  segment(.125,.15,.49,cloth,shoulder,-.245);
+  sphere(.13,cloth,shoulder,[0,-.48,0]);
+  const elbow=new THREE.Group();elbow.position.set(0,-.48,0);shoulder.add(elbow);
+  segment(.105,.12,.43,cloth,elbow,-.215);
+  box(.23,.07,.19,trim,elbow,[0,-.12,.015]);
+  sphere(.105,glove,elbow,[0,-.45,.025],[1,.9,1]);
+  box(.18,.065,.15,accent,elbow,[0,-.48,.04]);
+  arms.push({shoulder,elbow,side});
+ }
+ // Tapered techwear trousers and boots, with articulated hips and knees.
+ const legs=[];
+ for(const side of [-1,1]){
+  const hip=new THREE.Group();hip.position.set(side*.18,1.12,0);root.add(hip);
+  segment(.145,.17,.5,pants,hip,-.25);
+  sphere(.145,pants,hip,[0,-.49,0]);
+  const knee=new THREE.Group();knee.position.set(0,-.49,0);hip.add(knee);
+  segment(.105,.14,.47,pants,knee,-.235);
+  box(.25,.07,.17,trim,knee,[0,-.12,.015]);
+  box(.29,.19,.43,sole,knee,[0,-.51,.1]);
+  box(.29,.055,.44,glove,knee,[0,-.59,.1]);
+  legs.push({hip,knee,side});
+ }
+ // Wrist bands and subtle shoulder hardware.
+ for(const {shoulder,side} of arms){
+  box(.23,.09,.16,trim,shoulder,[0,-.1,.02]);
+  sphere(.055,accent,shoulder,[side*.08,-.1,.11],[1,.65,.5]);
+ }
+ root.userData.rig={torso,arms,legs,neck};
+ root.position.set(0,0,3);scene.add(root);return root;
+}
 let current='liedson',hero=makeCharacter(current),spin=0,dragging=false,lastX=0;
 const clock=new THREE.Clock();
 const keys={};let joy={x:0,y:0},active=false,started=false,elapsed=0,shards=0,health=100;
@@ -84,6 +147,6 @@ music.addEventListener('ended',()=>{musicButton.textContent='TOCAR MÚSICA'});
 function updateHUD(){document.querySelector('#shard-count').textContent=shards;document.querySelector('#match-time').textContent=Math.floor(elapsed)+'s';document.querySelector('#health-fill').style.width=health+'%'}
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
 if(started&&active){elapsed+=dt;const forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y,right=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;const input=new THREE.Vector3(right,0,forward);if(input.length()>1)input.normalize();const direction=new THREE.Vector3(input.x,0,input.z).applyAxisAngle(new THREE.Vector3(0,1,0),spin);player.addScaledVector(direction,dt*7);player.x=THREE.MathUtils.clamp(player.x,-105,105);player.z=THREE.MathUtils.clamp(player.z,-105,105);velocity.y-=18*dt;player.y=Math.max(0,player.y+velocity.y*dt);if(player.y===0)velocity.y=0;hero.position.copy(player);if(input.lengthSq()>.01&&!dragging)hero.rotation.y=Math.atan2(direction.x,direction.z);for(const p of pickups){p.rotation.y+=dt*1.5;p.position.y=.9+Math.sin(t*2+p.position.x)*.18;if(p.visible&&p.position.distanceTo(hero.position)<1.8){p.visible=false;shards++;updateHUD();notify('Cristal recolhido!')}}ring.scale.setScalar(Math.max(.35,1-elapsed/420));if(elapsed>420){active=false;notify('Desafio concluído! Obrigado por explorar Bbr Legenda.')}} 
-hero.position.y=player.y+Math.sin(t*5)*.025;const target=new THREE.Vector3(player.x+Math.sin(spin)*10,player.y+7,player.z+Math.cos(spin)*10);camera.position.lerp(target,.08);camera.lookAt(player.x,player.y+1.2,player.z);renderer.render(scene,camera);if(started)updateHUD()}
+const rig=hero.userData.rig;const moving=started&&active&&(input.lengthSq()>.01);if(rig){const gait=moving?Math.sin(t*10)*.62:Math.sin(t*2)*.035;rig.torso.position.y=1.48+(moving?Math.abs(Math.sin(t*10))*.025:Math.sin(t*2)*.012);for(const a of rig.arms){a.shoulder.rotation.x=moving?gait*(a.side===1?1:-1):Math.sin(t*1.7+a.side)*.035;a.elbow.rotation.x=moving?-.22+Math.max(0,gait)*.18:0}for(const l of rig.legs){l.hip.rotation.x=moving?gait*(l.side===1?-1:1):0;l.knee.rotation.x=moving?Math.max(0,-gait*.8):0}}hero.position.y=player.y;const safeRadius=48*Math.max(.08,1-elapsed/420);ring.scale.setScalar(Math.max(.08,1-elapsed/420));if(started&&active){const outside=Math.hypot(player.x,player.z)>safeRadius;if(outside){health=Math.max(0,health-dt*5);if(health===0){active=false;notify('Energia esgotada! Reinicia a exploração.')}}else health=Math.min(100,health+dt*.8);if(elapsed>420){active=false;notify('Desafio concluído! Sobreviveste até ao fim.')}}const target=new THREE.Vector3(player.x+Math.sin(spin)*10,player.y+7,player.z+Math.cos(spin)*10);camera.position.lerp(target,.08);camera.lookAt(player.x,player.y+1.2,player.z);renderer.render(scene,camera);if(started)updateHUD()}
 animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35))});
