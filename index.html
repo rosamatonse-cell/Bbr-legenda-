@@ -1,30 +1,14 @@
 <!doctype html>
 <html lang="pt">
-<head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
-  <meta name="theme-color" content="#090e14"/>
-  <meta name="description" content="Bbr Legenda — Battle Royale 3D"/>
-  <title>Bbr Legenda — Battle Royale</title>
-</head>
-<body>
-  <div id="game-root">
-    <canvas id="world"></canvas>
-    <div class="vignette"></div>
-    <header class="topbar"><div class="brand"><span class="brand-mark">B</span><div><strong>Bbr</strong><small>LEGENDA</small></div></div><div class="top-status"><span class="online-dot"></span> SERVIDOR ONLINE <b>•</b> TEMPORADA 01</div><button class="profile">LB</button></header>
-    <main class="screen">
-      <section class="left-panel"><div class="eyebrow">BATTLE ROYALE <span>•</span> TEMPORADA 01</div><h1>DOMINA<br/><em>O CAMPO.</em></h1><p class="intro">Entra na arena. Escreve a tua lenda.</p>
-        <div class="mode-card"><div class="mode-icon">✦</div><div><strong>ÚLTIMO SOBREVIVENTE</strong><small>Mapa aberto · Exploração · Sobrevivência</small></div><span class="chevron">›</span></div>
-        <button class="play-button" id="play"><span>ENTRAR NA ARENA</span><b>→</b></button>
-        <div class="sub-actions"><button id="characters">PERSONAGENS</button><button id="settings">DEFINIÇÕES</button></div>
-        <div class="season-note"><span class="season-line"></span><div><b>UMA NOVA LENDA COMEÇA</b><small>O teu campo de batalha espera por ti.</small></div></div>
-      </section>
-      <section class="character-info"><div class="character-tag">PERSONAGEM EM DESTAQUE</div><h2 id="character-name">LIEDSON <span>BBR</span></h2><p id="character-desc">LENDÁRIO · FUNDADOR</p><div class="character-switch"><button class="active" data-character="liedson">01</button><button data-character="juice">02</button></div><div class="hint">ARRASTA PARA RODAR <span>↔</span></div></section>
-      <div class="bottom-left"><span class="key">W A S D</span><span>MODO DEMONSTRAÇÃO</span></div>
-      <div class="build-label">BBR LEGenda <span>PRE-ALPHA 0.1</span></div>
-    </main>
-    <div class="toast" id="toast">A arena está em preparação.</div>
-    <div class="modal hidden" id="modal"><div class="modal-card"><button class="close" id="close">×</button><div class="eyebrow">BBR LEGenda</div><h3 id="modal-title">PERSONAGENS</h3><p id="modal-text">Seleciona o teu lendário.</p><div class="modal-options"><button data-character="liedson">LIEDSON BBR</button><button data-character="juice">999 LEGEND</button></div></div></div>
-  </div>
-  <script type="module" src="/src/main.js"></script>
-</body></html>
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/><meta name="theme-color" content="#090e14"/><meta name="description" content="Bbr Legenda — experiência 3D mobile"/><title>Bbr Legenda</title></head>
+<body><div id="game-root">
+<canvas id="world"></canvas><div class="vignette"></div>
+<header class="topbar"><div class="brand"><span class="brand-mark">B</span><div><strong>Bbr</strong><small>LEGENDA</small></div></div><div class="top-status"><span class="online-dot"></span> EXPERIÊNCIA 3D <b>•</b> TEMPORADA 01</div><button class="profile">LB</button></header>
+<main class="screen"><section class="left-panel"><div class="eyebrow">BATTLE ROYALE <span>•</span> TEMPORADA 01</div><h1>DOMINA<br/><em>O CAMPO.</em></h1><p class="intro">Entra na arena. Escreve a tua lenda.</p><div class="mode-card"><div class="mode-icon">✦</div><div><strong>EXPLORAÇÃO LIVRE</strong><small>Move-te pela ilha e recolhe cristais.</small></div><span class="chevron">›</span></div><button class="play-button" id="play"><span>COMEÇAR EXPLORAÇÃO</span><b>→</b></button><div class="sub-actions"><button id="characters">PERSONAGENS</button><button id="settings">ROTAÇÃO DO ECRÃ</button><button id="sound">ÁUDIO</button></div></section>
+<section class="character-info"><div class="character-tag">PERSONAGEM EM DESTAQUE</div><h2 id="character-name">LIEDSON <span>BBR</span></h2><p id="character-desc">LENDÁRIO · FUNDADOR</p><div class="character-switch"><button class="active" data-character="liedson">01</button><button data-character="juice">02</button></div><div class="hint">ARRASTA PARA RODAR <span>↔</span></div></section>
+<div class="bottom-left"><span class="key">W A S D</span><span>TOQUE E ARRASTE NO TELEMÓVEL</span></div><div class="build-label">Bbr LEGENDA <span>PRE-ALPHA 0.2</span></div></main>
+<section id="game-hud" class="game-hud hidden"><div class="hud-chip">CRISTAIS <b id="shard-count">0</b></div><div class="hud-chip">TEMPO <b id="match-time">0s</b></div><div class="health"><span>ENERGIA</span><div><i id="health-fill"></i></div></div></section>
+<div id="mobile-controls" class="mobile-controls hidden"><div id="joystick" class="joystick"><div id="stick"></div></div><button id="jump" class="jump">SALTAR</button></div>
+<div class="toast" id="toast">A arena está pronta.</div>
+<div class="modal hidden" id="modal"><div class="modal-card"><button class="close" id="close">×</button><div class="eyebrow">Bbr LEGENDA</div><h3 id="modal-title">PERSONAGENS</h3><p id="modal-text">Seleciona o teu lendário.</p><div class="modal-options"><button data-character="liedson">LIEDSON BBR</button><button data-character="juice">999 LEGEND</button></div></div></div>
+</div><script type="module" src="/src/main.js"></script></body></html>
