@@ -63,8 +63,24 @@ base.addEventListener('pointerup',resetStick);base.addEventListener('pointercanc
 function moveStick(e){const r=base.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),scale=Math.min(1,34/(len||1));joy.x=dx*scale/34;joy.y=dy*scale/34;stick.style.transform='translate('+joy.x*34+'px,'+joy.y*34+'px)'}
 function resetStick(){joy.x=0;joy.y=0;stick.style.transform='translate(0,0)'}
 document.querySelector('#jump').addEventListener('pointerdown',()=>{if(started)velocity.y=7});
-let audio=null;
-document.querySelector('#sound').addEventListener('click',()=>{try{if(!audio){const AC=window.AudioContext||window.webkitAudioContext;audio=new AC();const osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.value=110;gain.gain.value=.018;osc.connect(gain);gain.connect(audio.destination);osc.start()}if(audio.state==='suspended')audio.resume();else if(audio.state==='running')audio.suspend();notify(audio.state==='running'?'Áudio ambiente ligado.':'Áudio ambiente em pausa.')}catch{notify('Áudio não disponível neste navegador.')}});
+const musicButton=document.querySelector('#music');
+const musicFile=document.querySelector('#music-file');
+const music=document.querySelector('#game-music');
+let musicUrl=null;
+musicButton.addEventListener('click',async()=>{
+ if(!music.src){musicFile.click();return}
+ if(music.paused){try{await music.play();musicButton.textContent='PAUSAR MÚSICA';notify('Música a tocar.')}catch{notify('Toca novamente para iniciar a música.')}}
+ else{music.pause();musicButton.textContent='CONTINUAR MÚSICA';notify('Música em pausa.')}
+});
+musicFile.addEventListener('change',()=>{
+ const file=musicFile.files?.[0];if(!file)return;
+ if(!file.type.startsWith('audio/')){notify('Escolhe um ficheiro de áudio.');return}
+ if(musicUrl)URL.revokeObjectURL(musicUrl);
+ musicUrl=URL.createObjectURL(file);music.src=musicUrl;music.load();
+ music.play().then(()=>{musicButton.textContent='PAUSAR MÚSICA';notify('A tocar: '+file.name)}).catch(()=>{musicButton.textContent='TOCAR MÚSICA';notify('Ficheiro carregado. Toca em música para iniciar.')});
+});
+document.querySelector('#sound').addEventListener('click',()=>{music.muted=!music.muted;document.querySelector('#sound').textContent=music.muted?'SOM DESLIGADO':'SOM';notify(music.muted?'Som desligado.':'Som ligado.')});
+music.addEventListener('ended',()=>{musicButton.textContent='TOCAR MÚSICA'});
 function updateHUD(){document.querySelector('#shard-count').textContent=shards;document.querySelector('#match-time').textContent=Math.floor(elapsed)+'s';document.querySelector('#health-fill').style.width=health+'%'}
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
 if(started&&active){elapsed+=dt;const forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y,right=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;const input=new THREE.Vector3(right,0,forward);if(input.length()>1)input.normalize();const direction=new THREE.Vector3(input.x,0,input.z).applyAxisAngle(new THREE.Vector3(0,1,0),spin);player.addScaledVector(direction,dt*7);player.x=THREE.MathUtils.clamp(player.x,-105,105);player.z=THREE.MathUtils.clamp(player.z,-105,105);velocity.y-=18*dt;player.y=Math.max(0,player.y+velocity.y*dt);if(player.y===0)velocity.y=0;hero.position.copy(player);if(input.lengthSq()>.01&&!dragging)hero.rotation.y=Math.atan2(direction.x,direction.z);for(const p of pickups){p.rotation.y+=dt*1.5;p.position.y=.9+Math.sin(t*2+p.position.x)*.18;if(p.visible&&p.position.distanceTo(hero.position)<1.8){p.visible=false;shards++;updateHUD();notify('Cristal recolhido!')}}ring.scale.setScalar(Math.max(.35,1-elapsed/420));if(elapsed>420){active=false;notify('Desafio concluído! Obrigado por explorar Bbr Legenda.')}} 
