@@ -4,3 +4,8 @@
 @media(max-height:540px){.left-panel{top:14%}h1{font-size:48px;margin:9px 0}.mode-card{height:50px}.character-info{bottom:9%}.season-note{display:none}}
 
 .sub-actions #music{color:#f0c987;border-bottom:1px solid #c49a5f}.sub-actions #music:active{opacity:.7}
+
+.right-controls{display:flex;align-items:flex-end;gap:12px;pointer-events:auto}
+.fire{width:76px;height:76px;border-radius:50%;border:2px solid #80e6ff;background:#123b4bdd;color:#b9f2ff;font-size:9px;font-weight:900;letter-spacing:.7px;touch-action:none}
+.fire:active{background:#23718a}
+@media(max-width:700px){.game-hud{flex-wrap:wrap;max-width:calc(100vw - 18px)}.hud-chip{padding:7px;font-size:7px}.right-controls{gap:8px}.fire{width:66px;height:66px}}
