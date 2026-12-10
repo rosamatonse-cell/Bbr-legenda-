@@ -46,9 +46,52 @@ canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;canvas.s
 function choose(name){current=name;scene.remove(hero);hero=makeCharacter(name);hero.rotation.y=spin;document.querySelector('#character-name').innerHTML=name==='liedson'?'LIEDSON <span>BBR</span>':'999 <span>LEGEND</span>';document.querySelector('#character-desc').textContent=name==='liedson'?'LENDÁRIO · FUNDADOR':'ÉPICO · TRIBUTO ORIGINAL';document.querySelectorAll('[data-character]').forEach(b=>b.classList.toggle('active',b.dataset.character===name));}
 document.querySelectorAll('[data-character]').forEach(b=>b.addEventListener('click',()=>{choose(b.dataset.character);document.querySelector('#modal').classList.add('hidden')}));
 const toast=document.querySelector('#toast');let toastTimer;function notify(t){toast.textContent=t;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2600)}
-document.querySelector('#play').addEventListener('click',()=>notify('Modo de demonstração: multiplayer ainda não está ligado.'));
+
+// Mobile orientation + gyroscope support. Landscape is requested only after the player taps Play.
+let gyroEnabled=false, gyroTargetX=0, gyroTargetY=0, gyroX=0, gyroY=0;
+const rotateNotice=document.createElement('div');
+rotateNotice.id='rotate-notice';
+rotateNotice.innerHTML='<div class="rotate-symbol">↻</div><strong>VIRA O TELEMÓVEL</strong><span>O Bbr Legenda foi concebido para jogar na horizontal.</span>';
+document.querySelector('#game-root').appendChild(rotateNotice);
+function onDeviceOrientation(event){
+  if(event.beta==null || event.gamma==null) return;
+  // Clamp sensor values and smooth them in the render loop.
+  gyroTargetX=THREE.MathUtils.clamp((event.gamma/45),-1,1);
+  gyroTargetY=THREE.MathUtils.clamp(((event.beta-45)/55),-1,1);
+  gyroEnabled=true;
+}
+async function enableMotionControls(){
+  try{
+    if(typeof DeviceOrientationEvent!=='undefined' && typeof DeviceOrientationEvent.requestPermission==='function'){
+      const permission=await DeviceOrientationEvent.requestPermission();
+      if(permission!=='granted'){notify('Permite o acesso ao movimento para usar o giroscópio.');return;}
+    }
+    addEventListener('deviceorientation',onDeviceOrientation,{passive:true});
+    notify('Controlos por movimento ativados.');
+  }catch(error){notify('O sensor não está disponível neste navegador.');}
+}
+async function requestLandscape(){
+  try{
+    if(!document.fullscreenElement && document.documentElement.requestFullscreen){
+      await document.documentElement.requestFullscreen();
+    }
+  }catch(error){}
+  try{
+    if(screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape');
+  }catch(error){notify('Vira o telemóvel para a horizontal para jogar.');}
+  rotateNotice.classList.toggle('visible',innerHeight>innerWidth);
+}
+document.querySelector('#play').addEventListener('click',async()=>{
+  await enableMotionControls();
+  await requestLandscape();
+  notify('Pré-alfa: a arena online e o modo de partida ainda estão em desenvolvimento.');
+});
+document.querySelector('#settings').addEventListener('click',()=>{
+  notify('Inclina o telemóvel para mover a câmara. Vira-o para a horizontal para jogar.');
+});
+
 document.querySelector('#characters').addEventListener('click',()=>{document.querySelector('#modal-title').textContent='PERSONAGENS';document.querySelector('#modal-text').textContent='Escolhe o lendário que representa a tua entrada na arena.';document.querySelector('#modal').classList.remove('hidden')});
 document.querySelector('#settings').addEventListener('click',()=>notify('Definições gráficas serão adicionadas na próxima versão.'));
 document.querySelector('#close').addEventListener('click',()=>document.querySelector('#modal').classList.add('hidden'));
-function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();hero.position.y=Math.sin(t*1.7)*.035;hero.rotation.y+=dragging?0:.0012;camera.position.x=12+Math.sin(t*.12)*1.8;camera.lookAt(0,2,0);renderer.render(scene,camera)}animate();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))});
+function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();hero.position.y=Math.sin(t*1.7)*.035;hero.rotation.y+=dragging?0:.0012;camera.position.x=12+Math.sin(t*.12)*1.8;gyroX=THREE.MathUtils.lerp(gyroX,gyroTargetX,.08);gyroY=THREE.MathUtils.lerp(gyroY,gyroTargetY,.08);camera.lookAt(gyroX*3,2-gyroY*1.8,0);renderer.render(scene,camera)}animate();
+addEventListener('orientationchange',()=>{rotateNotice.classList.toggle('visible',innerHeight>innerWidth)});addEventListener('resize',()=>{rotateNotice.classList.toggle('visible',innerHeight>innerWidth);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))});
