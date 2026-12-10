@@ -9,6 +9,7 @@ Bbr Legenda is an original mobile-first 3D battle royale project.
 - Pointer/touch drag to rotate the featured character.
 - Mobile joystick, jump and keyboard movement, collectible crystals, timer, energy HUD, restartable solo survival challenge and a shrinking safe-zone ring.
 - Original articulated 3D character designs for Liedson Bbr and a separate 999-inspired tribute, with simple idle and movement animation.
+- Ten local AI rivals, arcade energy projectiles, rival contact damage, elimination counter, victory condition and restartable matches.
 - Music player that lets the player select an audio file stored on their own phone; the selected track plays locally in the browser and is not uploaded to the game server.
 - Render static-site configuration.
 
@@ -24,7 +25,7 @@ npm run build
 ```
 
 ## Honest development status
-This is a playable solo prototype, not a finished online battle royale. The current survival challenge is local-only: it has no network multiplayer, matchmaking, server-authoritative combat, accounts or persistent inventory. Characters are original articulated procedural models with basic movement animation; they are not final skinned GLB production assets. The music picker plays an audio file selected from the player's own device; the file is not uploaded, and no commercial soundtrack is bundled.
+This is a playable solo prototype, not a finished online battle royale. The current survival match is local-only and uses ten simple local AI rivals with stylized energy projectiles. It has no network multiplayer, matchmaking, server-authoritative combat, accounts or persistent inventory. Characters are original articulated procedural models with basic movement animation; they are not final skinned GLB production assets. The music picker plays an audio file selected from the player's own device; the file is not uploaded, and no commercial soundtrack is bundled.
 
 ## Reviewed repositories and asset decisions
 - [Three.js](https://github.com/mrdoob/three.js) is installed and powers the game renderer (MIT).
